@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeshSync — Network lab</title><link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside class="rail">
+<a class="brand" href="/" aria-label="MeshSync home"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M6 9 16 4l10 5v14l-10 5-10-5Z M6 9l10 7 10-7M16 16v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg></span><span>MeshSync<small>NETWORK LAB</small></span></a>
+<div class="nav-label">WORKSPACE</div>
+<nav aria-label="Dashboard pages">
+<button class="nav active" data-page="overview" aria-current="page"><span class="nav-icon" data-icon="grid"></span> Network</button>
+<button class="nav" data-page="sensors"><span class="nav-icon" data-icon="database"></span> Data</button>
+<button class="nav" data-page="diagnostics"><span class="nav-icon" data-icon="pulse"></span> Details</button>
+<button class="nav" data-page="settings"><span class="nav-icon" data-icon="settings"></span> Settings</button>
+</nav>
+<div class="header-step"><span id="step" class="mono">STEP 00</span><span id="connection"><i></i>Connecting</span></div>
+<div class="rail-bottom"><div class="local"><i></i><span>Local simulation<small>No internet required</small></span></div><div class="version">MESHSYNC / 01</div></div>
+</aside>
+<main>
+<header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div><div class="top-status"></div></header>
+<div class="workspace">
+<div id="request-feedback" class="request-feedback" hidden>
+<p id="request-message" role="status"></p><button id="refresh-state" class="button" hidden>Refresh experiment</button>
+</div>
+<section id="overview" class="page">
+<div class="page-head overview-head"><div><h1>Network overview</h1><p>Trace a message between devices or watch replicas catch up after a network split.</p></div><div class="demo-actions"><button class="button" id="routing-start" data-action="interactive_start">Node simulation</button><button class="button primary demo-button" id="presentation-start" data-action="presentation_start"><span data-icon="play"></span> Start presentation</button></div></div>
+<div id="alert" role="status" aria-live="polite" class="status-strip">Connecting to simulation…</div>
+<div id="presentation-progress" class="presentation-progress" hidden></div>
+<div id="metrics" class="metrics"></div>
+<div class="lab-grid">
+<section class="panel network">
+<div class="panel-head"><div><h2>Network map</h2><p>Select a device to see its readings and availability.</p></div><span id="group-label" class="tag"></span></div>
+<div id="topology" class="topology"></div>
+<div class="legend"><span><i class="dot green"></i>Online</span><span><i class="dot red"></i>Offline</span><span><i class="line"></i>Connected</span><span><i class="line broken"></i>Disconnected</span><span><i class="dot blue"></i>Message direction</span></div>
+<div id="mesh-explanation" class="mesh-explanation"></div><div id="routing-trace" class="routing-trace" hidden></div>
+<div id="node-inspect" class="node-inspect"></div>
+<details class="advanced network-options"><summary>Map options &amp; route explorer</summary><div class="mesh-tools"><label><input id="traffic-toggle" type="checkbox" checked> Show messages</label><label><input id="route-toggle" type="checkbox"> Explore a route</label><select id="route-target" aria-label="Route destination" disabled></select></div><div id="route-info" class="route-info" hidden></div></details>
+</section>
+<aside id="routing-panel" class="panel presentation-panel" hidden>
+<div class="presentation-body" id="interactive-panel">
+<p class="eyebrow">INTERACTIVE NODE SIMULATION</p><h2>Choose a route</h2>
+<div class="endpoint-pickers"><label class="node-choice">Sender<select id="live-source"></select></label><label class="node-choice">Receiver<select id="live-target"></select></label></div>
+<div class="presentation-evidence" id="live-route" aria-live="polite"></div>
+<label class="node-choice">Selected node<select id="live-node"></select></label>
+<button class="button full" id="live-toggle" data-action="interactive_toggle">Take node offline</button>
+<button class="button full" id="live-restore-all" data-action="interactive_restore_all">Restore all nodes</button>
+<p class="routing-note">Click any circle on the map or choose a node above. Disable or restore as many nodes as you like.</p>
+<button class="button primary full" id="live-send" data-action="interactive_send">Send message</button>
+<button class="button subtle full" data-action="routing_exit">Back to manual controls</button>
+<p class="routing-note" id="live-status" role="status"></p>
+</div>
+</aside>
+<aside id="presentation-panel" class="panel presentation-panel" hidden>
+<div class="presentation-body">
+<p id="presentation-kicker" class="eyebrow"></p><h2 id="presentation-title"></h2><p id="presentation-explain"></p>
+<div class="say-box"><span>WHAT TO SAY</span><p id="presentation-say"></p></div>
+<div id="presentation-evidence" class="presentation-evidence"></div>
+<button class="button primary full" id="presentation-next" data-action="presentation_next"></button>
+<button class="button subtle full" data-action="presentation_exit">Back to manual controls</button>
+</div></aside>
+<aside id="manual-controls" class="panel controls">
+<div class="panel-head"><div><h2>Try it yourself</h2><p>Generate readings, change connectivity, or synchronize the current experiment.</p></div></div>
+<div class="control-group"><div class="control-label"><span>1</span> Collect data</div><p>Every online node creates a reading and shares what it knows.</p><button class="button primary full" data-action="advance" data-count="5">Generate readings</button><button class="button subtle full compact" data-action="advance" data-count="1">Advance one step</button></div>
+<div class="control-group"><div class="control-label"><span>2</span> Break the network</div><p>Separate the network into two groups, then collect more readings.</p><button class="button full" id="partition" data-action="partition">Disconnect groups</button></div>
+<div class="control-group"><div class="control-label"><span>3</span> Restore consistency</div><p>Reconnect the groups and let the nodes share missing data.</p><button class="button primary full" id="sync" data-action="sync">Synchronize all nodes</button><small id="sync-hint" class="sync-hint"></small></div>
+<div class="control-group"><div class="control-label"><span>4</span> Node failure</div><label class="node-choice">Select a node<select id="node-fail-select" aria-label="Choose any node to take offline"></select></label><button class="button full" id="node-action" data-action="node"></button></div>
+<details class="advanced failure-options"><summary>Individual link failure</summary><label class="link-control">Select a connection<select id="link-select" aria-label="Choose a network link"></select></label><button class="button full" id="link-action" data-action="link">Disable connection</button><p id="link-explanation" class="link-note"></p></details>
+<div class="reset-row"><button class="button subtle" data-action="demo">Run full demo instantly</button><button class="button subtle" data-action="reset">Reset experiment</button></div>
+</aside>
+</div>
+<section id="main-partition" class="panel main-partition">
+<div class="panel-head"><div><h2>Replica synchronization (CRDT)</h2><p>Compare the data stored by both groups. Start baseline creates a fresh experiment with the current settings.</p></div><span id="partition-state" class="tag">Ready</span></div>
+<div class="partition-controls" aria-label="Network simulation stages">
+<button class="button" data-partition="normal">1. Start baseline</button>
+<button class="button" data-partition="split">2. Split network</button>
+<button class="button" data-partition="reconnect">3. Reconnect</button>
+<button class="button" data-partition="merge">4. Merge data</button>
+</div>
+<div id="group-comparison" class="group-comparison" aria-live="polite"></div>
+<p id="partition-explain" class="partition-explain"></p>
+</section>
+<section id="presentation-results" class="panel presentation-results" hidden></section><section id="demo-result" class="demo-result" hidden></section>
+<details class="advanced history-details"><summary>Synchronization history and recent activity</summary><div class="bottom-grid"><section class="panel chart-panel"><div class="panel-head"><div><h2>Data synchronization</h2><p>Average share of readings known by online nodes.</p></div><strong id="chart-value" class="chart-value"></strong></div><div id="chart"></div></section><section class="panel activity-panel"><div class="panel-head"><div><h2>Recent activity</h2><p>Latest events in the simulation.</p></div><button class="text-button" data-page="diagnostics">View all</button></div><div id="activity"></div></section></div></details>
+</section>
+<section id="sensors" class="page" hidden><div class="page-head"><div><div class="eyebrow">REPLICA EXPLORER</div><h1>Sensor data</h1><p>Compare readings stored independently on every node.</p></div></div><section class="panel table-panel"><div class="panel-head"><div><h2>All sensor nodes</h2><p>Latest local readings and network-wide data coverage.</p></div></div><div class="table-scroll"><table><thead><tr><th>Node</th><th>Status</th><th>Readings stored</th><th>Coverage</th><th>Temperature</th><th>Humidity</th><th>Battery</th></tr></thead><tbody id="sensor-table"></tbody></table></div></section><section class="panel table-panel"><div class="panel-head"><div><h2 id="readings-title">Local readings</h2><p>Up to 100 readings, newest logical sample time first.</p></div><select id="sensor-select" aria-label="Choose sensor node"></select></div><div class="table-scroll"><table><thead><tr><th>Origin</th><th>Logical time</th><th>Temperature</th><th>Humidity</th><th>Battery</th></tr></thead><tbody id="reading-table"></tbody></table></div></section></section>
+<section id="diagnostics" class="page" hidden><div class="page-head"><div><div class="eyebrow">NETWORK TELEMETRY</div><h1>Diagnostics</h1><p>Inspect routing, delivery and CRDT metadata.</p></div><button id="export" class="button" disabled>Export metrics</button></div><div id="diagnostic-metrics" class="metrics"></div><div class="bottom-grid"><section class="panel table-panel"><div class="panel-head"><h2>Replica state</h2></div><div class="table-scroll"><table><thead><tr><th>Node</th><th>Lamport clock</th><th>PN counter</th><th>Members</th></tr></thead><tbody id="crdt-table"></tbody></table></div></section><section class="panel table-panel"><div class="panel-head"><h2>Scheduled routes</h2></div><div id="routes" class="list-body"></div></section></div><section class="panel table-panel"><div class="panel-head"><h2>Network metrics</h2></div><div id="all-metrics" class="key-list"></div></section><section class="panel table-panel"><div class="panel-head"><h2>Event log</h2></div><div id="event-log" class="list-body"></div></section></section>
+<section id="settings" class="page" hidden><div class="page-head"><div><div class="eyebrow">CONFIGURATION</div><h1>Experiment settings</h1><p>Adjust the conditions for the next experiment.</p></div></div><section class="panel settings-panel"><h2>Simulation parameters</h2><p>Applying changes starts a new experiment. Previous SQLite files are retained.</p><form id="settings-form"><label>Network topology <small>Interconnected web uses nearby peers and redundant links. Other topologies are available for comparison.</small><select name="topology"><option value="web">Interconnected web</option><option value="mesh">Ladder mesh</option><option value="ring">Original ring</option></select></label><label>Number of nodes <small>3–20 virtual sensors</small><input name="count" type="number" min="3" max="20" required></label><label>Packet loss (%) <small>Probability of a message failing at each hop.</small><input name="loss" type="number" min="0" max="50" required></label><label>Hop latency (steps) <small>Time required for a message to cross one connection.</small><input name="latency" type="number" min="1" max="5" required></label><label>Random seed <small>Repeat identical experiments with the same seed.</small><input name="seed" type="number" min="0" max="2147483647" required></label><button class="button primary" type="submit">Apply &amp; start new experiment</button></form></section></section>
+<footer>MeshSync <span>·</span> CRDT synchronization <span>·</span> AODV-inspired routing <span>·</span> Synthetic sensor data</footer>
+</div></main></div>
+</body></html>
